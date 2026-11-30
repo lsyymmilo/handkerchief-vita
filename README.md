@@ -67,8 +67,13 @@ python recomp/x86rec.py            # 默认读 original-data/HDKWIN.EXE
 | `HK_FUNCS` | `build/hk-recomp/re/functions.json` | Ghidra 导出的函数表 |
 | `HK_GEN` | `build/hk-recomp/gen` | 生成的 C 代码目录 |
 
-函数表由 `re/ghidra/ExportFunctions.java` 这类脚本在 Ghidra 里导出（含函数入口与
-指令地址），重编译器据此逐函数翻译。
+函数表由 `re/ghidra/ExportFunctions.java` 在 Ghidra 里导出（含函数入口与指令地址），
+重编译器据此逐函数翻译：
+
+```sh
+analyzeHeadless <proj> hk -import original-data/HDKWIN.EXE \
+    -scriptPath re/ghidra -postScript ExportFunctions.java build/hk-recomp/re/functions.json
+```
 
 Switch 版见 [lsyymmilo/Handkerchief2000-NX](https://github.com/lsyymmilo/Handkerchief2000-NX)。
 

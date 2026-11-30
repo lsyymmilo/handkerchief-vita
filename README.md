@@ -23,6 +23,9 @@ DirectSound，以及中文 GBK 文本与宋体点阵渲染。游戏逻辑本身�
 | `port/hk/` | 游戏专用的图形、声音、对话框与文本替换实现 |
 | `port/vita/` | PS Vita 入口、CMake 工程与 LiveArea 资源 |
 | `port/pc/` | PC 调试版入口 |
+| `recomp/` | 静态重编译器：x86 (PE32) → C，Capstone 解码，可选 Ghidra 函数表 |
+| `tools/` | 资源与字体工具：GBK 码表、宋体点阵、对话框/图标导出、NRO 打包等 |
+| `docs/` | 引擎结构、存档与关卡格式、静态重编译记录、宽屏方案等笔记 |
 | `build_vita.py` | PS Vita 构建脚本（build / link / vpk） |
 | `LICENSE` | GPL-3.0 |
 | `THIRD_PARTY_NOTICES.md` | 第三方代码与字体来源说明 |
@@ -45,8 +48,29 @@ export VITASDK=/path/to/vitasdk
 python build_vita.py build link vpk
 ```
 
-需要 VitaSDK（含 SDL2）以及已生成的 `build/hk-recomp/gen/` 翻译代码。重编译器本身
-不在本仓库内。
+需要 VitaSDK（含 SDL2）。`build_vita.py` 依赖已经存在的翻译代码
+`build/hk-recomp/gen/`；这份翻译代码由 `recomp/` 里的重编译器针对你自己的
+`HDKWIN.EXE` 生成，不在仓库内。
+
+重新生成翻译代码：
+
+```sh
+pip install capstone
+python recomp/x86rec.py            # 默认读 original-data/HDKWIN.EXE
+```
+
+输入输出路径可用环境变量覆盖：
+
+| 变量 | 默认值 | 含义 |
+|---|---|---|
+| `HK_EXE` | `original-data/HDKWIN.EXE` | 自己的原版程序 |
+| `HK_FUNCS` | `build/hk-recomp/re/functions.json` | Ghidra 导出的函数表 |
+| `HK_GEN` | `build/hk-recomp/gen` | 生成的 C 代码目录 |
+
+函数表由 `re/ghidra/ExportFunctions.java` 这类脚本在 Ghidra 里导出（含函数入口与
+指令地址），重编译器据此逐函数翻译。
+
+Switch 版见 [lsyymmilo/Handkerchief2000-NX](https://github.com/lsyymmilo/Handkerchief2000-NX)。
 
 ## 许可
 
